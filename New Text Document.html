@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เหมียวปิ๊งคุ้ม</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Mali', cursive;
+            background-color: #FFFBF7; /* Warm cream background */
+            color: #4A3B32;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cat-card {
+            background: #FFFFFF;
+            border: 2px solid #F3EAE0;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cat-card.best-value {
+            border-color: #F4A261;
+            background: #FFF9F2;
+            box-shadow: 0 8px 20px -6px rgba(244, 162, 97, 0.3);
+            transform: translateY(-2px);
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .paw-bg {
+            background-image: radial-gradient(#F3EAE0 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="paw-bg min-h-screen flex flex-col items-center pb-28">
+
+    <!-- Header -->
+    <header class="w-full max-w-md px-5 pt-7 pb-4 flex flex-col items-center sticky top-0 z-20 bg-[#FFFBF7]/90 backdrop-blur-md">
+        <div class="flex items-center gap-2.5">
+            <!-- Cute Minimal Cat SVG -->
+            <svg class="w-10 h-10 text-[#E7985A]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24L18 10L28 19C30.6 18.4 33.4 18.4 36 19L46 10L52 24C54.6 28 56 32.8 56 38C56 49.6 45.2 56 32 56C18.8 56 8 49.6 8 38C8 32.8 9.4 28 12 24Z" fill="#FFF3E6" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+                <circle cx="23" cy="36" r="2.8" fill="#4A3B32"/>
+                <circle cx="41" cy="36" r="2.8" fill="#4A3B32"/>
+                <path d="M29 40.5C29 40.5 31 42 32 42C33 42 35 40.5 35 40.5" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+                <ellipse cx="18" cy="40" rx="3" ry="1.8" fill="#F9C5D1"/>
+                <ellipse cx="46" cy="40" rx="3" ry="1.8" fill="#F9C5D1"/>
+            </svg>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-[#4A3B32]">เหมียวปิ๊งคุ้ม</h1>
+                <p class="text-xs text-[#9C8678] font-medium -mt-0.5">เปรียบเทียบราคาไหนคุ้มสุดนะ 🐾</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-md px-4 flex flex-col gap-3.5 mt-1" id="items-container">
+        <!-- Items will be dynamically injected here -->
+    </main>
+
+    <!-- Empty / Add Button Area -->
+    <div class="w-full max-w-md px-4 mt-4 flex gap-3">
+        <button onclick="addItem()" class="flex-1 bg-[#4A3B32] hover:bg-[#3A2E27] active:scale-[0.98] text-white font-semibold py-3.5 px-5 rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+            </svg>
+            <span>เพิ่มสินค้า</span>
+        </button>
+        <button onclick="resetAll()" class="bg-[#F3EAE0] hover:bg-[#E8DBCD] active:scale-[0.98] text-[#7D685B] font-semibold py-3.5 px-5 rounded-2xl flex items-center justify-center transition-all" title="ล้างข้อมูลทั้งหมด">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Fixed Bottom Summary Bar -->
+    <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-white/95 backdrop-blur-md border-2 border-[#F3EAE0] rounded-3xl px-5 py-3 shadow-lg z-30 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <span class="text-2xl" id="summary-emoji">🐱</span>
+            <div class="leading-tight">
+                <div class="text-[11px] text-[#9C8678] font-medium">สรุปความคุ้มค่า</div>
+                <div class="text-sm font-bold text-[#4A3B32]" id="summary-text">ใส่ราคาและปริมาณเลย!</div>
+            </div>
+        </div>
+        <div class="text-right hidden" id="summary-badge">
+            <span class="inline-block bg-[#F4A261]/20 text-[#D97736] text-xs font-bold px-3 py-1 rounded-full">
+                ถูกสุด ✨
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        let items = [
+            { id: 1, price: '', qty: '' },
+            { id: 2, price: '', qty: '' }
+        ];
+        let nextId = 3;
+
+        function renderItems() {
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+
+            // Calculate unit prices to find the best value
+            let bestUnitPrice = Infinity;
+            let validCount = 0;
+
+            const calculated = items.map(item => {
+                const p = parseFloat(item.price);
+                const q = parseFloat(item.qty);
+                if (!isNaN(p) && !isNaN(q) && p >= 0 && q > 0) {
+                    const unitPrice = p / q;
+                    validCount++;
+                    if (unitPrice < bestUnitPrice) {
+                        bestUnitPrice = unitPrice;
+                    }
+                    return { ...item, unitPrice, isValid: true };
+                }
+                return { ...item, unitPrice: null, isValid: false };
+            });
+
+            // Only highlight if there are at least 2 valid items to compare
+            const canCompare = validCount >= 2;
+
+            calculated.forEach((item, index) => {
+                const isBest = canCompare && item.isValid && Math.abs(item.unitPrice - bestUnitPrice) < 0.000001;
+                
+                const card = document.createElement('div');
+                card.className = `cat-card rounded-3xl p-4 relative ${isBest ? 'best-value' : ''}`;
+                
+                let unitPriceDisplay = '-';
+                if (item.isValid) {
+                    unitPriceDisplay = formatNumber(item.unitPrice);
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${isBest ? 'bg-[#F4A261] text-white' : 'bg-[#F3EAE0] text-[#7D685B]'}">
+                                ${index + 1}
+                            </span>
+                            <span class="text-sm font-bold text-[#4A3B32]">สินค้าที่ ${index + 1}</span>
+                            ${isBest ? `<span class="bg-[#F4A261] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 animate-bounce">👑 คุ้มสุด!</span>` : ''}
+                        </div>
+                        ${items.length > 2 ? `
+                            <button onclick="removeItem(${item.id})" class="text-[#C4B0A2] hover:text-[#E76F51] p-1.5 rounded-full transition-colors" aria-label="ลบรายการ">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- Price Input -->
+                        <div>
+                            <label class="block text-[11px] font-semibold text-[#9C8678] mb-1 pl-1">ราคา</label>
+                            <input 
+                                type="number" 
+                                inputmode="decimal" 
+                                placeholder="0" 
+                                value="${item.price}"
+                                oninput="updateItem(${item.id}, 'price', this.value)"
+                                class="w-full bg-[#FAF6F2] border-2 border-transparent focus:border-[#F4A261] focus:bg-white rounded-2xl px-3.5 py-2.5 text-base font-bold text-[#4A3B32] outline-none transition-all placeholder:text-[#D1C2B8]"
+                            >
+                        </div>
+                        <!-- Quantity Input -->
+                        <div>
+                            <label class="block text-[11px] font-semibold text-[#9C8678] mb-1 pl-1">ปริมาณ</label>
+                            <input 
+                                type="number" 
+                                inputmode="decimal" 
+                                placeholder="0" 
+                                value="${item.qty}"
+                                oninput="updateItem(${item.id}, 'qty', this.value)"
+                                class="w-full bg-[#FAF6F2] border-2 border-transparent focus:border-[#F4A261] focus:bg-white rounded-2xl px-3.5 py-2.5 text-base font-bold text-[#4A3B32] outline-none transition-all placeholder:text-[#D1C2B8]"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Result Row -->
+                    <div class="mt-3 pt-2.5 border-t border-dashed border-[#EDE3D8] flex items-center justify-between">
+                        <span class="text-xs font-medium text-[#9C8678]">ราคาต่อ 1 หน่วย</span>
+                        <span class="text-lg font-bold ${isBest ? 'text-[#D97736]' : 'text-[#4A3B32]'}">
+                            ${unitPriceDisplay}
+                        </span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateSummary(calculated, bestUnitPrice, validCount);
+        }
+
+        function updateItem(id, field, value) {
+            const target = items.find(i => i.id === id);
+            if (target) {
+                target[field] = value;
+                renderWithoutLosingFocus(id, field);
+            }
+        }
+
+        // Light DOM update for smooth typing on mobile
+        function renderWithoutLosingFocus(activeId, activeField) {
+            let bestUnitPrice = Infinity;
+            let validCount = 0;
+
+            const calculated = items.map(item => {
+                const p = parseFloat(item.price);
+                const q = parseFloat(item.qty);
+                if (!isNaN(p) && !isNaN(q) && p >= 0 && q > 0) {
+                    const unitPrice = p / q;
+                    validCount++;
+                    if (unitPrice < bestUnitPrice) {
+                        bestUnitPrice = unitPrice;
+                    }
+                    return { ...item, unitPrice, isValid: true };
+                }
+                return { ...item, unitPrice: null, isValid: false };
+            });
+
+            const canCompare = validCount >= 2;
+            const cards = document.getElementById('items-container').children;
+
+            calculated.forEach((item, index) => {
+                const card = cards[index];
+                if (!card) return;
+                const isBest = canCompare && item.isValid && Math.abs(item.unitPrice - bestUnitPrice) < 0.000001;
+                
+                // Update card class
+                if (isBest) {
+                    card.classList.add('best-value');
+                } else {
+                    card.classList.remove('best-value');
+                }
+
+                // Update badge number circle
+                const badgeCircle = card.querySelector('.rounded-full');
+                if (badgeCircle) {
+                    badgeCircle.className = `w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${isBest ? 'bg-[#F4A261] text-white' : 'bg-[#F3EAE0] text-[#7D685B]'}`;
+                }
+
+                // Update crown tag
+                const headerLeft = card.querySelector('.flex.items-center.gap-2');
+                let crown = headerLeft.querySelector('.animate-bounce');
+                if (isBest && !crown) {
+                    crown = document.createElement('span');
+                    crown.className = 'bg-[#F4A261] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 animate-bounce';
+                    crown.innerText = '👑 คุ้มสุด!';
+                    headerLeft.appendChild(crown);
+                } else if (!isBest && crown) {
+                    crown.remove();
+                }
+
+                // Update result number
+                const resultSpan = card.querySelector('.text-lg');
+                if (resultSpan) {
+                    resultSpan.innerText = item.isValid ? formatNumber(item.unitPrice) : '-';
+                    resultSpan.className = `text-lg font-bold ${isBest ? 'text-[#D97736]' : 'text-[#4A3B32]'}`;
+                }
+            });
+
+            updateSummary(calculated, bestUnitPrice, validCount);
+        }
+
+        function updateSummary(calculated, bestUnitPrice, validCount) {
+            const summaryText = document.getElementById('summary-text');
+            const summaryEmoji = document.getElementById('summary-emoji');
+            const summaryBadge = document.getElementById('summary-badge');
+
+            if (validCount === 0) {
+                summaryEmoji.innerText = '🐱';
+                summaryText.innerText = 'ใส่ราคาและปริมาณเลย!';
+                summaryBadge.classList.add('hidden');
+            } else if (validCount === 1) {
+                summaryEmoji.innerText = '🐾';
+                summaryText.innerText = 'ใส่อีกชิ้นเพื่อเทียบกันนะ';
+                summaryBadge.classList.add('hidden');
+            } else {
+                const bestItems = calculated
+                    .map((item, idx) => ({ ...item, idx: idx + 1 }))
+                    .filter(item => item.isValid && Math.abs(item.unitPrice - bestUnitPrice) < 0.000001);
+                
+                if (bestItems.length === validCount) {
+                    summaryEmoji.innerText = '😸';
+                    summaryText.innerText = 'คุ้มเท่ากันทุกชิ้นเลย!';
+                    summaryBadge.classList.add('hidden');
+                } else {
+                    const labels = bestItems.map(i => `ที่ ${i.idx}`).join(', ');
+                    summaryEmoji.innerText = '😻';
+                    summaryText.innerText = `สินค้า${labels} คุ้มที่สุด!`;
+                    summaryBadge.classList.remove('hidden');
+                }
+            }
+        }
+
+        function formatNumber(num) {
+            if (num === 0) return '0';
+            if (num < 0.01) return num.toFixed(4);
+            if (num < 1) return num.toFixed(3);
+            return Number.isInteger(num) ? num.toString() : num.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        function addItem() {
+            items.push({ id: nextId++, price: '', qty: '' });
+            renderItems();
+            // Scroll smoothly to the bottom so user sees the new item
+            setTimeout(() => {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 50);
+        }
+
+        function removeItem(id) {
+            if (items.length <= 2) return;
+            items = items.filter(i => i.id !== id);
+            renderItems();
+        }
+
+        function resetAll() {
+            items = [
+                { id: nextId++, price: '', qty: '' },
+                { id: nextId++, price: '', qty: '' }
+            ];
+            renderItems();
+        }
+
+        // Initialize app
+        window.onload = () => {
+            renderItems();
+        };
+    </script>
+</body>
+</html>
